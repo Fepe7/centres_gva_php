@@ -17,10 +17,21 @@ centres_valencia_names:
   path: /centres_valencia_names
   controller: App\Controller\CentreController::centresValenciaNames
 
-
 select_one_centre_app:
   path: /centre/{centre_id}
   controller: App\Controller\CentreController::getOneCentre
+
+nombre_codigo_centre:
+  path: /nombre_codigo_centre
+  controller: App\Controller\CentreController::nomAndCodeCicle
+
+id_18:
+  path: /id_18
+  controller: App\Controller\CentreController::id_18
+
+centros_dam:
+    path: /centros_dam
+    controller: App\Controller\CentreController::centrosConDam
 
 insert_centre_app:
   path: /insert_centre

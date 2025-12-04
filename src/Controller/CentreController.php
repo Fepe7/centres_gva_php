@@ -68,28 +68,35 @@ class CentreController extends AbstractController
     public function centresValenciaNames(SerializerInterface $serializer): Response
     {
 
-        //Defino la localidad Valencia para el filtro
-        $localidad = "Prov. de València";
+        //Defino la provincia Valencia para el filtro
+        $provincia = "Prov. de València";
 
-        //Coge toodos los centros de la localidad Valencia
+        //Coge el objeto de la provincia, en este caso es el objeto que tiene el nombre "Prov. de València"
+        $provinciaEncontrada = $this->getDoctrine()
+            ->getRepository(Provincia::class)
+            ->findBy(['nom' => $provincia]);
+
+
+        //Coge los centros que tienen la provincia encontrada
         $centres = $this->getDoctrine()
             ->getRepository(Centre::class)
-            ->findBy(['localitat' => $localidad]);
-
+            ->findBy(['provincia' => $provinciaEncontrada]);
 
         //creo un array para guardar los nombres
-        $centres_name = [];
+        $centres_names = [];
+
 
         //Recorro los centros y guardo los nombres en el array
         foreach ($centres as $centre) {
-            $centres_name[] = $centre->getCentre();
+            $centres_names[] = $centre->getCentre();
         }
 
         //convierte el array a json
-        $centres_name = json_encode($centres_name);
+        $centres_names = json_encode($centres_names);
 
+        //devuelve la respuesta con el json
         return new Response(
-            $centres_name,
+            $centres_names,
             Response::HTTP_OK,
             ["Content-Type" => "application/json"]
         );
@@ -112,6 +119,99 @@ class CentreController extends AbstractController
 
         return new Response(
             $centres,
+            Response::HTTP_OK,
+            ['Content-Type' => 'application/json']
+        );
+    }
+
+
+    public function id_18(SerializerInterface $serializer): Response
+    {
+
+
+        //Coge el centro con id 18
+        $centre = $this->getDoctrine()
+            ->getRepository(Centre::class)
+            ->findOneBy(['id' => 18]);
+
+
+        $centre = $serializer->serialize(
+            $centre,
+            'json',
+            ['groups' => ['centre', 'cicle', 'regim', 'provincia']]
+        );
+
+        return new Response(
+            $centre,
+            Response::HTTP_OK,
+            ['Content-Type' => 'application/json']
+        );
+
+
+    }
+
+
+    public function centrosConDam (SerializerInterface $serializer): Response
+    {
+
+        //Coge el ciclo DAM
+        $dam = $this-> getDoctrine()
+            ->getRepository(Cicle::class)
+            ->findOneBy(['codi' => 'DAM']);
+
+        //Coge los centros que tienen el ciclo DAM
+        $centros_dam = $dam-> getCentre();
+
+        //Serializo los centros con el ciclo DAM
+        $centros_dam = $serializer->serialize(
+            $centros_dam,
+            'json',
+            ['groups' => ['centre', 'cicle', 'regim', 'provincia']]
+        );
+
+        //devuelve la respuesta con el json
+        return new Response(
+            $centros_dam,
+            Response::HTTP_OK,
+            ['Content-Type' => 'application/json']
+        );
+    }
+
+
+    public function nomAndCodeCicle(SerializerInterface $serializer): Response
+    {
+
+        //Coge todos los ciclos como objetos
+        $ciclos = $this->getDoctrine()
+            ->getRepository(Cicle::class)
+            ->findAll();
+
+        //creo un array para guardar los ciclos
+        $ciclos_array = [];
+
+        //Recorro los ciclos y los guardo en el array
+        foreach ($ciclos as $ciclo) {
+
+            //Creo un objeto con el codiog y el nombre del ciclo, seleccionando solo esos dos campos
+            $ciclo_meter = [
+                'codi' => $ciclo->getCodi(),
+                'nom' => $ciclo->getNom()
+            ];
+
+            //Añado el objeto al array de ciclos
+            $ciclos_array[] = $ciclo_meter;
+        }
+
+        //Serializo el array de ciclos
+        $ciclos_array = $serializer->serialize(
+            $ciclos_array,
+            'json',
+            ['groups' => ['cicle']]
+        );
+
+        //devuelve la respuesta con el json
+        return new Response(
+            $ciclos_array,
             Response::HTTP_OK,
             ['Content-Type' => 'application/json']
         );
