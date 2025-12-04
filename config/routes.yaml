@@ -1,0 +1,39 @@
+#index:
+#    path: /
+#    controller: App\Controller\DefaultController::index
+delete_centre_app:
+  path: /delete_centre
+  controller: App\Controller\CentreController::deleteCentre
+
+select_all_centre_app:
+  path: /centres
+  controller: App\Controller\CentreController::centres
+
+name_centres:
+  path: /name_centres
+  controller: App\Controller\CentreController::nameCentres
+
+centres_valencia_names:
+  path: /centres_valencia_names
+  controller: App\Controller\CentreController::centresValenciaNames
+
+
+select_one_centre_app:
+  path: /centre/{centre_id}
+  controller: App\Controller\CentreController::getOneCentre
+
+insert_centre_app:
+  path: /insert_centre
+  controller: App\Controller\CentreController::newCentre
+
+select_cicle_app:
+  path: /cicles
+  controller: App\Controller\CicleController::cicle
+
+select_one_cicle_app:
+  path: /cicle
+  controller: App\Controller\CicleController::getOneCicle
+
+app_centre_cicle:
+  path: /centre_cicle
+  controller: App\Controller\CentreController::addCicleCentre
