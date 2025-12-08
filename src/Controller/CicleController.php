@@ -56,6 +56,47 @@ class  CicleController extends AbstractController
         return new Response("No se ha encontrado ciclo", Response::HTTP_NOT_FOUND);
     }
 
+    public function nomAndCodeCicle(SerializerInterface $serializer): Response
+    {
+
+        //Coge todos los ciclos como objetos
+        $ciclos = $this->getDoctrine()
+            ->getRepository(Cicle::class)
+            ->findAll();
+
+        //creo un array para guardar los ciclos
+        $ciclos_array = [];
+
+        //Recorro los ciclos y los guardo en el array
+        foreach ($ciclos as $ciclo) {
+
+            //Creo un objeto con el codiog y el nombre del ciclo, seleccionando solo esos dos campos
+            $ciclo_meter = [
+                'codi' => $ciclo->getCodi(),
+                'nom' => $ciclo->getNom()
+            ];
+
+            //Añado el objeto al array de ciclos
+            $ciclos_array[] = $ciclo_meter;
+        }
+
+        //Serializo el array de ciclos
+        $ciclos_array = $serializer->serialize(
+            $ciclos_array,
+            'json',
+            ['groups' => ['cicle']]
+        );
+
+        //devuelve la respuesta con el json
+        return new Response(
+            $ciclos_array,
+            Response::HTTP_OK,
+            ['Content-Type' => 'application/json']
+        );
+    }
+
+
+
     public function insertCicle(SerializerInterface $serializer): Response
     {
         $cicle = new Cicle();

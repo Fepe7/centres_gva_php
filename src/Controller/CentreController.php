@@ -8,6 +8,7 @@ use App\Entity\Centre;
 use App\Entity\Cicle;
 use App\Entity\Provincia;
 use App\Entity\Regim;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -103,6 +104,124 @@ class CentreController extends AbstractController
     }
 
 
+    public function anyadirCentro()
+    {
+        $centre = new Centre();
+        //coge el regim publico
+        $regim = $this->getDoctrine()
+            ->getRepository(Regim::class)
+            ->findOneBy(['nom' => "Públic"]);
+
+
+        //coge la provincia alicante
+        $provincia = $this->getDoctrine()
+            ->getRepository(Provincia::class)
+            ->findOneBy(['nom' => "Alicante"]);
+
+
+        //coge los ciclos dam, daw y smx
+        $dam = $this->getDoctrine()
+            ->getRepository(Cicle::class)
+            ->findOneBy(['codi' => "DAM"]);
+
+        $daw = $this->getDoctrine()
+            ->getRepository(Cicle::class)
+            ->findOneBy(['codi' => "DAW"]);
+
+        $smx = $this->getDoctrine()
+            ->getRepository(Cicle::class)
+            ->findOneBy(['codi' => "SMX"]);
+
+
+        //crea un array collection con los ciclos
+        $array_cicles = new ArrayCollection([$dam, $daw, $smx]);
+
+
+        //rellena los datos del centro
+        $centre->setRegim($regim);
+        $centre->setProvincia($provincia);
+        $centre->setCodi("03013339");
+        $centre->setCentre("IES LA MAR");
+        $centre->setDireccio("Av.AUGUSTA, 28");
+        $centre->setLocalitat("03730 - Xàbia");
+        $centre->setTelefon("966428205");
+        $centre->setCicle($array_cicles);
+
+
+        //Entity manager para guardar el centro en la base de datos
+        $entitiManager = $this->getDoctrine()->getManager();
+
+        //Marca el centro para ser guardado
+        $entitiManager->persist($centre);
+
+        //Guarda el centro en la base de datos
+        $entitiManager->flush();
+
+
+    }
+
+
+
+    public function eliminarCentro(){
+
+
+        $centro_eliminar = $this->getDoctrine()
+            ->getRepository(Centre::class)
+            ->findOneBy(['nom' => 'IES LA MAR']);
+
+        //Comprueba si el centro existe, si existe lo elimina
+        if(!$centro_eliminar == null){
+
+            //Entity manager para eliminar el centro de la base de datos
+            $entityManager = $this->getDoctrine()->getManager();
+
+            //Marca el centro para ser eliminado
+            $entityManager->remove($centro_eliminar);
+
+            //Elimina el centro de la base de datos
+            $entityManager->flush();
+
+            return new Response("Centro eliminado", Response::HTTP_OK);
+
+        } else {
+            return new Response("Centro no encontrado", Response::HTTP_NOT_FOUND);
+        }
+
+
+
+
+
+
+
+
+    }
+
+
+    public function cambiarTel(){
+
+
+        //Coge el centro con nombre IES La Sénia
+        $centro_cambiar = $this->getDoctrine()
+            ->getRepository(Centre::class)
+            ->findOneBy(['nom' => 'IES La Sénia']);
+
+        //Cambia el telefono del centro
+        $centro_cambiar->setTelefon("678678112");
+
+        //Entity manager para guardar el centro en la base de datos
+        $entityManager = $this->getDoctrine()->getManager();
+
+        //Marca el centro para ser guardado
+        $entityManager->persist($centro_cambiar);
+
+        //Guarda el centro en la base de datos
+        $entityManager->flush();
+
+        return new Response("Telefono actualizado", Response::HTTP_OK);
+
+    }
+
+
     public function getOneCentre(Request $request, SerializerInterface $serializer): Response
     {
         $id = $request->get("centre_id");
@@ -151,16 +270,16 @@ class CentreController extends AbstractController
     }
 
 
-    public function centrosConDam (SerializerInterface $serializer): Response
+    public function centrosConDam(SerializerInterface $serializer): Response
     {
 
         //Coge el ciclo DAM
-        $dam = $this-> getDoctrine()
+        $dam = $this->getDoctrine()
             ->getRepository(Cicle::class)
             ->findOneBy(['codi' => 'DAM']);
 
         //Coge los centros que tienen el ciclo DAM
-        $centros_dam = $dam-> getCentre();
+        $centros_dam = $dam->getCentre();
 
         //Serializo los centros con el ciclo DAM
         $centros_dam = $serializer->serialize(
@@ -172,46 +291,6 @@ class CentreController extends AbstractController
         //devuelve la respuesta con el json
         return new Response(
             $centros_dam,
-            Response::HTTP_OK,
-            ['Content-Type' => 'application/json']
-        );
-    }
-
-
-    public function nomAndCodeCicle(SerializerInterface $serializer): Response
-    {
-
-        //Coge todos los ciclos como objetos
-        $ciclos = $this->getDoctrine()
-            ->getRepository(Cicle::class)
-            ->findAll();
-
-        //creo un array para guardar los ciclos
-        $ciclos_array = [];
-
-        //Recorro los ciclos y los guardo en el array
-        foreach ($ciclos as $ciclo) {
-
-            //Creo un objeto con el codiog y el nombre del ciclo, seleccionando solo esos dos campos
-            $ciclo_meter = [
-                'codi' => $ciclo->getCodi(),
-                'nom' => $ciclo->getNom()
-            ];
-
-            //Añado el objeto al array de ciclos
-            $ciclos_array[] = $ciclo_meter;
-        }
-
-        //Serializo el array de ciclos
-        $ciclos_array = $serializer->serialize(
-            $ciclos_array,
-            'json',
-            ['groups' => ['cicle']]
-        );
-
-        //devuelve la respuesta con el json
-        return new Response(
-            $ciclos_array,
             Response::HTTP_OK,
             ['Content-Type' => 'application/json']
         );

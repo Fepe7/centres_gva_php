@@ -17,13 +17,26 @@ centres_valencia_names:
   path: /centres_valencia_names
   controller: App\Controller\CentreController::centresValenciaNames
 
+anyadir_centro_IES_MAR:
+  path: /anyadir_centro_IES_MAR
+  controller: App\Controller\CentreController::anyadirCentro
+
+eliminar_centro_IES_MAR:
+  path: /eliminar_centro_IES_MAR
+  controller: App\Controller\CentreController::eliminarCentro
+
+cambiar_tel:
+  path: /cambiar_tel
+  controller: App\Controller\CentreController::cambiarTel
+
+
 select_one_centre_app:
   path: /centre/{centre_id}
   controller: App\Controller\CentreController::getOneCentre
 
 nombre_codigo_centre:
   path: /nombre_codigo_centre
-  controller: App\Controller\CentreController::nomAndCodeCicle
+  controller: App\Controller\CicleController::nomAndCodeCicle
 
 id_18:
   path: /id_18
