@@ -32,4 +32,20 @@ class ProvinciaController extends AbstractController
             $provincias,
             Response::HTTP_OK, ['Content-Type' => 'application/json']);
     }
+
+
+
+    //Devuelve alicante como obejeto
+    public function obtenerAlicante(){
+        return  $this->getDoctrine()
+                ->getRepository(Provincia::class)
+                ->findOneBy(['nom' => "Prov. d'Alacant"]);
+
+
+
+
+    }
+
+
+
 }

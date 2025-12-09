@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Serializer\SerializerInterface;
+use App\Controller\CicleController;
 
 class CentreController extends AbstractController
 {
@@ -104,73 +105,71 @@ class CentreController extends AbstractController
     }
 
 
-    public function anyadirCentro()
+    public function anyadirCentro(CicleController $cicleController, ProvinciaController $provinciaController, RegimController $regimController): Response
     {
-        $centre = new Centre();
-        //coge el regim publico
-        $regim = $this->getDoctrine()
-            ->getRepository(Regim::class)
-            ->findOneBy(['nom' => "Públic"]);
 
 
-        //coge la provincia alicante
-        $provincia = $this->getDoctrine()
-            ->getRepository(Provincia::class)
-            ->findOneBy(['nom' => "Alicante"]);
+        $centre = $this->getDoctrine()
+            ->getRepository(Centre::class)
+            ->findOneBy(['centre' => 'IES LA MAR']);
 
 
-        //coge los ciclos dam, daw y smx
-        $dam = $this->getDoctrine()
-            ->getRepository(Cicle::class)
-            ->findOneBy(['codi' => "DAM"]);
+        if ($centre) {
 
-        $daw = $this->getDoctrine()
-            ->getRepository(Cicle::class)
-            ->findOneBy(['codi' => "DAW"]);
-
-        $smx = $this->getDoctrine()
-            ->getRepository(Cicle::class)
-            ->findOneBy(['codi' => "SMX"]);
+            return new Response("El centro IES LA MAR ya existe");
+        } else {
 
 
-        //crea un array collection con los ciclos
-        $array_cicles = new ArrayCollection([$dam, $daw, $smx]);
+            #Crea nueva instancia de centre, para que no de error a la comprobacion de centre
+            $centre = new Centre();
 
 
-        //rellena los datos del centro
-        $centre->setRegim($regim);
-        $centre->setProvincia($provincia);
-        $centre->setCodi("03013339");
-        $centre->setCentre("IES LA MAR");
-        $centre->setDireccio("Av.AUGUSTA, 28");
-        $centre->setLocalitat("03730 - Xàbia");
-        $centre->setTelefon("966428205");
-        $centre->setCicle($array_cicles);
+            //coge el regim publico
+            $regim = $regimController->obtenerPublic();
 
 
-        //Entity manager para guardar el centro en la base de datos
-        $entitiManager = $this->getDoctrine()->getManager();
-
-        //Marca el centro para ser guardado
-        $entitiManager->persist($centre);
-
-        //Guarda el centro en la base de datos
-        $entitiManager->flush();
+            //coge la provincia alicante
+            $provincia = $provinciaController->obtenerAlicante();
 
 
+            //crea un array collection con los ciclos
+            $array_cicles = $cicleController->todosCiclos();
+
+
+            //rellena los datos del centro
+            $centre->setRegim($regim);
+            $centre->setProvincia($provincia);
+            $centre->setCodi("03013339");
+            $centre->setCentre("IES LA MAR");
+            $centre->setDireccio("Av.AUGUSTA, 28");
+            $centre->setLocalitat("03730 - Xàbia");
+            $centre->setTelefon("966428205");
+            $centre->setCicle($array_cicles);
+
+
+            //Entity manager para guardar el centro en la base de datos
+            $entitiManager = $this->getDoctrine()->getManager();
+
+            //Marca el centro para ser guardado
+            $entitiManager->persist($centre);
+
+            //Guarda el centro en la base de datos
+            $entitiManager->flush();
+
+            return new Response("Se ha agregado el centro IES LA MAR");
+
+        }
     }
 
 
-
-    public function eliminarCentro(){
-
-
+    public function eliminarCentro()
+    {
         $centro_eliminar = $this->getDoctrine()
             ->getRepository(Centre::class)
-            ->findOneBy(['nom' => 'IES LA MAR']);
+            ->findOneBy(['centre' => 'IES LA MAR']);
 
         //Comprueba si el centro existe, si existe lo elimina
-        if(!$centro_eliminar == null){
+        if (!$centro_eliminar == null) {
 
             //Entity manager para eliminar el centro de la base de datos
             $entityManager = $this->getDoctrine()->getManager();
@@ -188,22 +187,15 @@ class CentreController extends AbstractController
         }
 
 
-
-
-
-
-
-
     }
 
 
-    public function cambiarTel(){
-
-
+    public function cambiarTel()
+    {
         //Coge el centro con nombre IES La Sénia
         $centro_cambiar = $this->getDoctrine()
             ->getRepository(Centre::class)
-            ->findOneBy(['nom' => 'IES La Sénia']);
+            ->findOneBy(['centre' => 'IES La Sénia']);
 
         //Cambia el telefono del centro
         $centro_cambiar->setTelefon("678678112");
@@ -270,13 +262,11 @@ class CentreController extends AbstractController
     }
 
 
-    public function centrosConDam(SerializerInterface $serializer): Response
+    public function centrosConDam(SerializerInterface $serializer, CicleController $cicleController, ): Response
     {
 
         //Coge el ciclo DAM
-        $dam = $this->getDoctrine()
-            ->getRepository(Cicle::class)
-            ->findOneBy(['codi' => 'DAM']);
+        $dam = $cicleController->obtenerDam();
 
         //Coge los centros que tienen el ciclo DAM
         $centros_dam = $dam->getCentre();
@@ -293,41 +283,6 @@ class CentreController extends AbstractController
             $centros_dam,
             Response::HTTP_OK,
             ['Content-Type' => 'application/json']
-        );
-    }
-
-    public function newCentre(SerializerInterface $serializer): Response
-    {
-        $centre = new Centre();
-        $centre->setCodi('12389678');
-        $centre->setCentre('Centre nou');
-        $centre->setDireccio('Carrer Nou, 1');
-        $centre->setLocalitat('Localitat nova');
-        $centre->setTelefon('1234566');
-
-        $provincia = $this->getDoctrine()
-            ->getRepository(Provincia::class)
-            ->findOneBy(['id' => 1]);
-        $centre->setProvincia($provincia);
-
-        $regim = $this->getDoctrine()
-            ->getRepository(Regim::class)
-            ->findOneBy(['id' => 1]);
-        $centre->setRegim($regim);
-
-        $entityManager = $this->getDoctrine()->getManager();
-        $entityManager->persist($centre);
-        $entityManager->flush();
-
-        $centre = $serializer->serialize(
-            $centre,
-            'json',
-            ['groups' => ['centre', 'provincia', 'regim']]
-        );
-
-        return new Response(
-            $centre,
-            Response::HTTP_OK, ['Content-Type' => 'application/json']
         );
     }
 

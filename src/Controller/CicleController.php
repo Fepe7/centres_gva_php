@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Cicle;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,6 +31,57 @@ class  CicleController extends AbstractController
             ['Content-Type' => 'application/json']
         );
     }
+
+    public function obtenerDam()
+    {
+        $dam = $this->getDoctrine()
+            ->getRepository(Cicle::class)
+            ->findOneBy(['codi' => "DAM"]);
+
+
+        return $dam;
+
+    }
+
+    public function obtenerDaw(){
+
+        $daw = $this->getDoctrine()
+                ->getRepository(Cicle::class)
+                ->findOneBy(['codi' => "DAW"]);
+
+
+        return $daw;
+    }
+
+    public function todosCiclos(){
+
+        //Coge todos los ciclos como objetos
+        $arrayCiclos = $this->getDoctrine()
+                ->getRepository(Cicle::class)
+                ->findAll();
+
+
+        //Devuelve un array collection con todos los ciclos
+        return new ArrayCollection($arrayCiclos);
+
+
+    }
+
+
+
+
+    public function obtenerSmx(){
+
+        $smx = $this->getDoctrine()
+                ->getRepository(Cicle::class)
+                ->findOneBy(['codi' => "SMX"]);
+
+
+        return $smx;
+}
+
+
+
 
     public function getOneCicle(Request $request, SerializerInterface $serializer): Response
     {
@@ -94,7 +146,6 @@ class  CicleController extends AbstractController
             ['Content-Type' => 'application/json']
         );
     }
-
 
 
     public function insertCicle(SerializerInterface $serializer): Response
