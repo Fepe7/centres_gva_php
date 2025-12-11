@@ -13,6 +13,11 @@ name_centres:
   path: /name_centres
   controller: App\Controller\CentreController::nameCentres
 
+
+app_centre_provincia:
+  path: /centre_provincia
+  controller: App\Controller\CentreController::centresProvincia
+
 centres_valencia_names:
   path: /centres_valencia_names
   controller: App\Controller\CentreController::centresValenciaNames

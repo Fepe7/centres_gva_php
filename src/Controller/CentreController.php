@@ -40,6 +40,23 @@ class CentreController extends AbstractController
     }
 
 
+    public function centresProvincia(Request $request, SerializerInterface $serializer): Response
+    {
+        $centres = $this->getDoctrine()
+            ->getRepository(Centre::class)
+            ->findCentreByProvincia("Prov. de València");
+
+        $centres = $serializer->serialize($centres, 'json');
+
+        return new Response($centres);
+
+
+
+    }
+
+
+
+
     //funcion que devuelve solo los nombres de los centros
     public function nameCentres(SerializerInterface $serializer): Response
     {

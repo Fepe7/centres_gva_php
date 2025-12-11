@@ -9,8 +9,10 @@ use Symfony\Component\Serializer\Annotation\Groups;
  * Centre
  *
  * @ORM\Table(name="centre", uniqueConstraints={@ORM\UniqueConstraint(name="codi", columns={"codi"})}, indexes={@ORM\Index(name="fk_provincia_centre1_idx", columns={"provincia_id"}), @ORM\Index(name="fk_regim_centre1_idx", columns={"regim_id"})})
- * @ORM\Entity
+ * @ORM\Entity(repositoryClass="App\Repository\CentreRepository")
  */
+
+
 class Centre
 {
     /**
